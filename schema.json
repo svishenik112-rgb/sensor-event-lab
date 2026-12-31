@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Synthetic Sensor Event v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "synthetic",
+    "event_id",
+    "zone",
+    "sequence",
+    "time",
+    "kind",
+    "value",
+    "unit"
+  ],
+  "properties": {
+    "schema": {
+      "const": 1
+    },
+    "synthetic": {
+      "const": true
+    },
+    "event_id": {
+      "type": "string",
+      "pattern": "^zone-[0-9]{3}:[1-9][0-9]*$"
+    },
+    "zone": {
+      "type": "string",
+      "pattern": "^zone-[0-9]{3}$",
+      "not": {
+        "const": "zone-000"
+      }
+    },
+    "sequence": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "time": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "kind": {
+      "enum": [
+        "temperature",
+        "humidity",
+        "motion",
+        "connection"
+      ]
+    },
+    "value": {},
+    "unit": {
+      "type": "string"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "temperature"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "value": {
+            "type": "number",
+            "minimum": -50,
+            "maximum": 100
+          },
+          "unit": {
+            "const": "C"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "humidity"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "value": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "unit": {
+            "const": "%"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "motion"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "value": {
+            "type": "boolean"
+          },
+          "unit": {
+            "const": ""
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "connection"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "value": {
+            "enum": [
+              "online",
+              "offline"
+            ]
+          },
+          "unit": {
+            "const": ""
+          }
+        }
+      }
+    }
+  ]
+}
